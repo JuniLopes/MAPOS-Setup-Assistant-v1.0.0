@@ -2,9 +2,8 @@
 
 Use Windows 10 e 11 x64 em VM descartável. O teste de sintaxe não executa os scripts de instalação.
 
-- [ ] `Executar.cmd` solicita UAC; cancelar não instala.
+- [ ] `Instalar MapOS.cmd` solicita UAC; cancelar não instala.
 - [ ] Aviso inicial aparece; Continuar somente após confirmação.
-- [ ] Rodapés das três janelas exibem “Desenvolvido por Junior Lopes” em branco/negrito, com apenas o nome clicável para `https://github.com/JuniLopes`, sem cortes em escala 100% e 125%.
 - [ ] Iniciar instalação funciona em XAMPP íntegro e em ambiente sem XAMPP.
 - [ ] PHP, cURL, extensões, mPDF, banco e escrita em updates validados; botão Próximo habilitado.
 - [ ] Simular download interrompido, dependência ausente e conflito de porta; verificar recuperação e logs.
