@@ -1,0 +1,25 @@
+MAPOS Setup Assistant
+Copyright 2026 Junior Lopes (https://github.com/JuniLopes)
+Licensed under the Apache License, Version 2.0 (Apache-2.0).
+
+Third-party attribution / Créditos de terceiros
+
+MAPOS — Sistema de Controle de Ordens de Serviço
+Copyright 2024 Ramon Silva (conforme LICENSE.txt do projeto original).
+Projeto original: https://github.com/RamonSilva20/mapos
+Licença original: https://github.com/RamonSilva20/mapos/blob/master/LICENSE.txt
+
+As instruções de configuração em Configuracao.ps1 e LEIA-ME.txt foram
+adaptadas da etapa 8 do install.bat oficial do MAPOS, cujo cabeçalho
+atribui o script a Bruno Barreto e Leonardo Bernardi.
+Fonte: https://github.com/RamonSilva20/mapos/blob/master/install.bat
+Alterações: adaptação para interface gráfica PowerShell, simplificação
+do texto introdutório, organização em seções, URL local em texto comum
+com suporte a portas alternativas e ação separada de finalização.
+
+O MAPOS Setup Assistant é independente e não oficial. A autoria de Junior
+Lopes refere-se ao assistente e suas alterações, não ao MAPOS original.
+MAPOS, XAMPP, PHP, Composer e demais componentes são obtidos separadamente;
+seus avisos de autoria e licenças próprias continuam aplicáveis.
+Nenhum direito adicional sobre marcas ou nomes comerciais é concedido.
+Este NOTICE tem caráter informativo e não modifica os termos de LICENSE.

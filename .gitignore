@@ -1,0 +1,17 @@
+# Dados locais, credenciais e artefatos gerados
+.env
+.env.*
+*.log
+*.jsonl
+*.zip
+*.exe
+*.phar
+*.part
+*.tmp
+/MaposSetup/
+/xampp/
+/mapos/
+/vendor/
+/dist/
+/relatorio.txt
+/mapos-url.txt

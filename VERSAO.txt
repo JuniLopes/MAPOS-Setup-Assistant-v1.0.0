@@ -1,0 +1,10 @@
+﻿MAPOS Setup Assistant
+Versão: 1.0.0
+Licença: Apache-2.0
+Desenvolvedor: Junior Lopes
+GitHub: https://github.com/JuniLopes
+Modalidade: instalação inicial limpa
+Plataforma: Windows 10/11 x64
+Base: 0.7.14 (motor da 0.7.7)
+PHP mínimo: 8.5
+MAPOS: release estável oficial mais recente com SHA256 publicado

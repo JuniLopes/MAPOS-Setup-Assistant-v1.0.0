@@ -1,0 +1,225 @@
+﻿GUIA DE ERROS E COMANDOS — MAPOS SETUP ASSISTANT v1.0.0
+Licença: Apache-2.0. Consulte LICENSE e NOTICE.
+Foco: instalação inicial limpa do MAPOS em Windows 10/11 x64 com XAMPP.
+
+REGRA GERAL
+O assistente tenta corrigir automaticamente e valida novamente cada etapa. Se a
+correção falhar, use o código abaixo para localizar o diagnóstico em setup.log.
+Os comandos abaixo devem ser executados em PowerShell como Administrador, salvo
+quando indicado.
+
+ESCOPO DESTA FERRAMENTA
+- É instalador inicial, não atualizador do MAPOS.
+- Baixa a release estável oficial e valida o SHA256 publicado pelo projeto.
+- Substitui C:\xampp\htdocs\mapos por uma cópia limpa.
+- Remove e recria o banco de dados `mapos` vazio.
+- Se o XAMPP estiver incompleto ou com PHP abaixo de 8.5, reinstala o XAMPP
+  identificado em C:\xampp. Se o XAMPP já estiver íntegro e com PHP >= 8.5,
+  reutiliza-o.
+- Pode parar Apache e MySQL/MariaDB conflitantes. Não encerra processos
+  desconhecidos só porque usam uma porta.
+- Não executa atualizações, migrações ou rollback de uma instalação antiga.
+
+01 — INICIALIZAÇÃO / UAC
+Diagnóstico:
+  Get-ExecutionPolicy -List
+  $env:LOCALAPPDATA + '\MaposSetup\launcher.log'
+  $env:LOCALAPPDATA + '\MaposSetup\inicializacao.log'
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\Inicializar.ps1
+A execução usa ExecutionPolicy Bypass somente no processo do assistente; não
+altera a política global. Se a interface não abrir, execute Diagnostico.cmd como
+Administrador e leia inicializacao.log. Executar.cmd e Launcher.ps1 são arquivos de texto editáveis; dispensam VBScript
+e o EXE próprio. Se CMD ou PowerShell forem bloqueados, consulte o administrador de TI.
+O arquivo launcher.log registra o resultado da elevação e o código de saída.
+
+02 — WINDOWS / ARQUITETURA
+Diagnóstico:
+  [Environment]::Is64BitOperatingSystem
+  Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture
+O assistente exige Windows 64 bits. Atualize o Windows se as APIs necessárias
+não estiverem disponíveis.
+
+03 — EXECUTOR DE PROCESSOS / EXIT CODE
+Autoteste manual:
+  & 'C:\xampp\php\php.exe' -r 'echo 12345; exit(0);'
+  $LASTEXITCODE
+  & 'C:\xampp\php\php.exe' -r 'exit(7);'
+  $LASTEXITCODE
+Esperado: saída 12345, retorno 0; depois retorno 7. O 7 é intencional. O
+assistente usa System.Diagnostics.Process e lê ExitCode do processo original.
+
+04 — VC01 | MICROSOFT VISUAL C++ REDISTRIBUTABLE
+Diagnóstico:
+  Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64' -ErrorAction SilentlyContinue
+Download oficial:
+  https://aka.ms/vc14/vc_redist.x64.exe
+Instalação manual:
+  .\vc_redist.x64.exe /install /quiet /norestart
+Código 3010 indica que o Windows precisa ser reiniciado. Código 1618 indica que
+outra instalação MSI está em andamento; aguarde e tente novamente. O assistente
+não mata msiexec.exe.
+
+05 — XA01 | XAMPP AUSENTE, INCOMPLETO OU PHP INCOMPATÍVEL
+Diagnóstico:
+  Test-Path C:\xampp\xampp-control.exe
+  & 'C:\xampp\php\php.exe' -v
+  Test-Path C:\xampp\apache\bin\httpd.exe
+  Test-Path C:\xampp\mysql\bin\mysqld.exe
+Requisito do MAPOS v5: PHP >= 8.5. O XAMPP atual é obtido do Apache Friends /
+SourceForge oficial. Se não existir ou estiver incompleto/incompatível, o
+assistente remove a instalação XAMPP reconhecida em C:\xampp e instala a versão
+compatível fixada no pacote do assistente. O XAMPP íntegro com PHP >= 8.5 é
+reutilizado.
+
+06 — PHP01 | EXTENSÕES PHP DESABILITADAS
+Diagnóstico:
+  & 'C:\xampp\php\php.exe' --ini
+  & 'C:\xampp\php\php.exe' -m
+  Test-Path C:\xampp\php\ext\php_curl.dll
+  Select-String C:\xampp\php\php.ini -Pattern 'extension_dir|extension\s*=\s*curl'
+Extensões exigidas e validadas também pelo Apache:
+  curl, mysqli, gd, zip, mbstring, dom, xml, zlib, iconv, json, openssl, fileinfo
+Configuração típica:
+  extension_dir="C:/xampp/php/ext"
+  extension=curl
+O assistente habilita DLLs que já existem na distribuição PHP. Não baixa DLLs
+isoladas de sites de terceiros. Se a DLL não existe ou é incompatível com a versão
+PHP/arquitetura, reinstale o XAMPP oficial compatível.
+
+07 — PHP02 / PHP03 | allow_url_fopen OU PHP CLI DIFERENTE DO APACHE
+Diagnóstico CLI:
+  & 'C:\xampp\php\php.exe' -r "echo ini_get('allow_url_fopen') ? 'On' : 'Off';"
+  & 'C:\xampp\php\php.exe' --ini
+Diagnóstico do Apache: abrir o relatório da ferramenta e conferir versão,
+extensões e php.ini informado pelo endpoint local temporário.
+Correção típica no php.ini correto:
+  allow_url_fopen=On
+Depois, reinicie o Apache e repita a verificação HTTP/PHP.
+
+08 — CO01 | RELEASE MAPOS / VENDOR / MPDF
+Diagnóstico:
+  Test-Path C:\xampp\htdocs\mapos\composer.json
+  Test-Path C:\xampp\htdocs\mapos\composer.lock
+  Test-Path C:\xampp\htdocs\mapos\application\vendor\autoload.php
+  & 'C:\xampp\php\php.exe' -r "require 'C:/xampp/htdocs/mapos/application/vendor/autoload.php'; echo class_exists('Mpdf\\Mpdf') ? 'MPDF_OK' : 'MPDF_FALHA';"
+Instalação manual conforme orientação do projeto, se estiver trabalhando a
+partir do código-fonte:
+  Set-Location C:\xampp\htdocs\mapos
+  composer install --no-dev
+O assistente prioriza o asset `*-release.zip` da release estável e seu `.sha256`.
+Esse pacote contém as dependências de produção. Se o pacote oficial ou o hash
+não puderem ser confirmados, a ferramenta interrompe em vez de aceitar arquivo
+inesperado ou instalar uma dependência adulterada.
+
+09 — MAPOS01 | PASTA DE INSTALAÇÃO PARCIAL / BLOQUEADA
+Diagnóstico:
+  Get-Process -Name httpd,php-cgi -ErrorAction SilentlyContinue | Select-Object Id,Path
+  Get-ChildItem C:\xampp\htdocs\mapos -Force | Select-Object -First 10
+A ferramenta para o Apache do XAMPP identificado e remove a pasta
+C:\xampp\htdocs\mapos para instalar a release limpa. Se a exclusão falhar,
+feche o Explorer, editor de código ou antivírus que esteja mantendo arquivos
+abertos e tente novamente. A pasta MAPOS anterior não é preservada nesta
+ferramenta de instalação inicial.
+
+10 — ACL01 | /updates SEM LEITURA/ESCRITA PELO APACHE
+Diagnóstico:
+  icacls C:\xampp\htdocs\mapos\updates
+  Get-Acl C:\xampp\htdocs\mapos\updates | Format-List
+Teste de escrita como usuário atual:
+  $p = Join-Path 'C:\xampp\htdocs\mapos\updates' ('.teste-'+[guid]::NewGuid()+'.tmp')
+  'teste' | Set-Content -LiteralPath $p
+  Remove-Item -LiteralPath $p
+O assistente testa escrita, leitura e remoção por PHP executado no Apache. Se
+necessário, identifica a conta do processo Apache e concede Modify somente à
+pasta updates. Não usa Everyone/Full Control.
+
+11 — AP01 / AP03 | APACHE NÃO INICIA
+Diagnóstico:
+  & 'C:\xampp\apache\bin\httpd.exe' -t -d C:/xampp/apache -f conf/httpd.conf
+  Get-NetTCPConnection -State Listen | Where-Object LocalPort -in 80,443,8080
+  Get-Process -Name httpd -ErrorAction SilentlyContinue | Select-Object Id,Path
+  Get-Content C:\xampp\apache\logs\error.log -Tail 50
+A ferramenta tenta parar normalmente o Apache do XAMPP, espera, e encerra à
+força somente httpd.exe cujo caminho foi validado como C:\xampp\apache\bin\httpd.exe.
+Depois reinicia e espera até 45 segundos por uma requisição HTTP/PHP com token.
+
+12 — AP02 | PORTA 80 OCUPADA
+Diagnóstico:
+  Get-NetTCPConnection -State Listen -LocalPort 80 | Select-Object LocalAddress,OwningProcess
+  Get-Process -Id NUMERO_DO_PID | Select-Object Id,ProcessName,Path
+A ferramenta tenta portas 8080, 8081 ou 8888 se a configuração do Apache for
+simples e a porta estiver livre. O endereço final aparece no relatório e em
+mapos-url.txt. Não encerra PID 4/System ou processos desconhecidos.
+
+13 — DB01 / DB02 | MARIADB NÃO INICIA / PORTA 3306 OCUPADA
+Diagnóstico:
+  Get-NetTCPConnection -State Listen -LocalPort 3306 -ErrorAction SilentlyContinue
+  Get-Process -Name mysqld,mariadbd -ErrorAction SilentlyContinue | Select-Object Id,Path
+  Get-Content C:\xampp\mysql\data\mysql_error.log -Tail 50
+  Select-String C:\xampp\mysql\bin\my.ini -Pattern '^\s*port\s*='
+O assistente tenta iniciar o MariaDB do XAMPP. Se 3306 estiver ocupada por
+mysqld.exe/mariadbd.exe de outra instalação, tenta parar o serviço; se necessário,
+encerra o PID somente depois de validar o caminho do executável. Processo de
+outro tipo não é encerrado automaticamente.
+
+14 — DB03 | BANCO MAPOS NÃO CRIADO / AUTENTICAÇÃO ROOT
+Teste padrão XAMPP (root sem senha):
+  & 'C:\xampp\mysql\bin\mysql.exe' --protocol=tcp -h 127.0.0.1 -P 3306 -u root -e "SELECT VERSION();"
+Criação manual:
+  & 'C:\xampp\mysql\bin\mysql.exe' --protocol=tcp -h 127.0.0.1 -P 3306 -u root -e "DROP DATABASE IF EXISTS mapos; CREATE DATABASE mapos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+A ferramenta executa a criação do banco `mapos` para a instalação inicial. Esta
+operação apaga e recria somente o schema `mapos`. Se root tiver senha, o comando
+falhará; configure o XAMPP para o acesso esperado ou adapte a autenticação antes
+de repetir a instalação.
+
+15 — NET01 | DOWNLOAD / TIMEOUT / HASH
+Diagnóstico:
+  Test-NetConnection github.com -Port 443
+  Test-NetConnection sourceforge.net -Port 443
+  Test-NetConnection www.apachefriends.org -Port 443
+  Get-FileHash .\arquivo.zip -Algorithm SHA256
+O assistente usa HTTPS, até três tentativas, valida tamanho e hash. Não desative
+TLS, não ignore hash e não aceite arquivo de fonte desconhecida. Se falhar,
+verifique conexão, proxy, espaço livre, certificados e bloqueio de rede.
+
+16 — WEB01 | MAPOS NÃO RESPONDE / PRÓXIMO DESABILITADO
+Teste:
+  Invoke-WebRequest 'http://localhost/mapos/' -UseBasicParsing
+Se o Apache estiver em porta alternativa, use a URL exibida em mapos-url.txt.
+A ferramenta confere HTTP, PHP web, extensões, allow_url_fopen, /updates e o
+botão `data-proxima` habilitado no HTML do instalador oficial. HTTP 200 isolado
+não é suficiente para marcar a instalação como concluída.
+
+17 — LOGS
+  explorer "$env:LOCALAPPDATA\MaposSetup"
+Na pasta da execução:
+  setup.log
+  relatorio.txt
+  progress.jsonl
+  worker.stderr.log
+  httpd.stderr.log
+  mysqld.stderr.log
+  mapos-url.txt
+Envie setup.log e relatorio.txt quando solicitar ajuda. Eles podem conter
+caminhos locais e nome de usuário do Windows; revise antes de compartilhar.
+
+REFERÊNCIAS OFICIAIS
+MAPOS releases:
+  https://github.com/RamonSilva20/mapos/releases
+MAPOS README / instalação:
+  https://github.com/RamonSilva20/mapos
+MAPOS releases (release estável atual, assets e SHA256):
+  https://github.com/RamonSilva20/mapos/releases
+Apache Friends / XAMPP downloads:
+  https://www.apachefriends.org/download.html
+Composer CLI:
+  https://getcomposer.org/doc/03-cli.md
+Apache HTTP Server Windows:
+  https://httpd.apache.org/docs/2.4/platform/windows.html
+
+FIN01 — Finalização pendente
+Conclua o assistente oficial no navegador. Abra Instruções de configuração, marque a confirmação e clique em Excluir pasta install. A ausência do .env antes do cadastro é normal; a ferramenta não o lê e não faz nenhuma exclusão nesse caso. A pasta excluída é somente C:\xampp\htdocs\mapos\install. Se já estiver ausente, a operação informa isso sem erro. Se estiver bloqueada, feche os programas que a utilizam e repita apenas a limpeza. Não execute a instalação limpa novamente. Registro: %LOCALAPPDATA%\MaposSetup\finalizacao.log.
+Comandos de diagnóstico (PowerShell):
+Test-Path -LiteralPath 'C:\xampp\htdocs\mapos\application\.env' -PathType Leaf
+Test-Path -LiteralPath 'C:\xampp\htdocs\mapos\install' -PathType Container
+Fonte oficial: https://github.com/RamonSilva20/mapos#instalação

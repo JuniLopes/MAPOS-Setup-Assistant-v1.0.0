@@ -1,0 +1,112 @@
+﻿MAPOS SETUP ASSISTANT — VERSÃO 1.0.0
+DESENVOLVIDO POR JUNIOR LOPES
+Crédito exibido no rodapé da ferramenta em fonte branca e negrito; clique em Junior Lopes para acessar https://github.com/JuniLopes.
+GitHub: https://github.com/JuniLopes
+INSTALAÇÃO INICIAL LIMPA — WINDOWS 10/11 x64
+Licença: Apache License 2.0 (Apache-2.0). Copyright 2026 Junior Lopes.
+Consulte LICENSE e NOTICE para termos e créditos de terceiros.
+
+OBJETIVO
+Preparar um computador para a primeira instalação do MAPOS, instalar ou corrigir
+os componentes necessários, validar o ambiente real do Apache/PHP e deixar a
+página oficial de pré-instalação com o botão “Próximo” habilitado.
+
+IMPORTANTE — ESCOPO
+- Esta ferramenta é para INSTALAÇÃO INICIAL, não para atualizar um MAPOS existente.
+- A aplicação MAPOS é baixada da release estável oficial mais recente do projeto.
+- A release completa e seu SHA256 são validados antes da extração.
+- Não executa migrações, não atualiza uma instalação existente e não tenta
+  preservar arquivos ou o banco de dados anterior do MAPOS.
+- Se já existir C:\xampp\htdocs\mapos, a pasta será removida e substituída pela
+  release oficial limpa.
+- O banco chamado `mapos` será removido e recriado vazio para esta instalação.
+- Se o XAMPP estiver ausente, incompleto ou com PHP abaixo de 8.5, o assistente
+  poderá remover a instalação XAMPP identificada em C:\xampp e instalar o XAMPP
+  compatível. O XAMPP existente com PHP >= 8.5 e componentes íntegros é reutilizado.
+- Serviços Apache/MySQL conflitantes podem ser parados. Processos de banco só são
+  encerrados automaticamente quando identificados como mysqld.exe/mariadbd.exe.
+  Processos desconhecidos não são encerrados às cegas.
+
+COMO EXECUTAR
+1. Extraia o ZIP inteiro em uma pasta local.
+2. Execute Executar.cmd e autorize a elevação do Windows.
+   O inicializador é composto de Executar.cmd e Launcher.ps1, ambos editáveis.
+   Não precisa de Go, VBScript ou executável compilado próprio. Mantenha todos
+   os arquivos extraídos na mesma pasta. O PowerShell 5.1 continua necessário.
+   Políticas de segurança podem bloquear CMD ou PowerShell; não desative as
+   proteções do Windows. Consulte o administrador de TI em caso de bloqueio.
+3. Leia o aviso obrigatório, marque a confirmação de ciência e clique em
+   “Continuar”. “Cancelar” ou fechar a janela encerra sem iniciar a instalação.
+   Em seguida, clique em “Iniciar instalação” na interface principal.
+   Uma nova execução pelo mesmo botão exige nova confirmação.
+4. Acompanhe o progresso. O assistente tenta corrigir cada falha recuperável.
+5. Ao concluir a preparação, a janela “Configuração final” será aberta. Use os dados exibidos e clique em “Abrir MAPOS”.
+6. Na página oficial, finalize o cadastro do administrador. Volte à janela de configuração, marque a confirmação e clique em “Excluir pasta install”.
+7. O botão “Fechar” da janela de configuração encerra também a janela principal do assistente, sem parar Apache ou MariaDB e sem fechar o navegador. O X da janela de configuração apenas retorna à tela principal.
+
+DADOS ESPERADOS PARA O ASSISTENTE OFICIAL MAPOS
+Host: localhost
+Usuário: root
+Senha: "Em Branco" (deixe o campo vazio; padrão do XAMPP)
+Banco: mapos
+URL: http://localhost/mapos/ (ou porta alternativa exibida no relatório)
+
+COMPONENTES VALIDADOS
+- Windows 64 bits
+- Microsoft Visual C++ Redistributable x64
+- XAMPP com PHP >= 8.5
+- Apache e MariaDB do XAMPP
+- PHP CLI e PHP executado pelo Apache
+- allow_url_fopen
+- cURL, MySQLi, GD, ZIP, mbstring, DOM, XML, zlib, iconv, JSON, OpenSSL e fileinfo
+- application/vendor, Composer autoload e classe mPDF
+- leitura e escrita real em /updates pelo PHP web
+- porta HTTP e resposta do MAPOS
+- MariaDB handshake e banco `mapos`
+- botão “Próximo” do pré-instalador oficial habilitado
+
+RECUPERAÇÃO AUTOMÁTICA
+- Download HTTPS: até três tentativas, validação de tamanho e SHA256.
+- XAMPP: instalação silenciosa, verificação de arquivos e versão do PHP.
+- PHP: habilitação de extensões existentes e allow_url_fopen no php.ini correto.
+- MAPOS: nova extração a partir da release estável oficial completa.
+- Apache: parada normal, encerramento do httpd.exe do XAMPP se travado, nova
+  inicialização e espera de até 45 segundos pela resposta HTTP/PHP.
+- Porta 80: tenta automaticamente uma porta alternativa simples (8080, 8081,
+  8888) quando a configuração permite; registra a URL final.
+- MariaDB: tenta iniciar o servidor XAMPP; se 3306 estiver ocupada por outro
+  mysqld.exe/mariadbd.exe, tenta parar o serviço e, se necessário, encerra o PID
+  após validar o caminho do executável.
+- /updates: identifica a identidade do Apache e ajusta a permissão específica.
+- Falhas sem recuperação automática são registradas com código, comando e log.
+
+ARQUIVOS DE DIAGNÓSTICO
+%LOCALAPPDATA%\MaposSetup\launcher.log (conta que abriu Executar.cmd)
+%LOCALAPPDATA%\MaposSetup\inicializacao.log (conta elevada)
+%LOCALAPPDATA%\MaposSetup\<execução>\
+  setup.log              etapas, comandos, recuperação e códigos de saída
+  relatorio.txt          resultado de cada requisito
+  progress.jsonl         progresso exibido na interface
+  worker.stderr.log      erros não tratados do processo
+  httpd.stderr.log       saída do Apache
+  mysqld.stderr.log      saída do MariaDB
+  mapos-url.txt          endereço local final
+  GUIA-DE-CORRECOES.txt  catálogo de erros e comandos
+
+ATENÇÃO
+Esta ferramenta altera o ambiente local e executa uma instalação limpa. Não a
+utilize para atualizar uma instalação MAPOS existente. Atualizações devem seguir
+exclusivamente as instruções oficiais do desenvolvedor da aplicação principal.
+O assistente não configura SMTP, cron, tarefas de e-mail ou dados pessoais do
+administrador. Essas configurações são feitas depois, conforme o MAPOS orientar.
+
+A ferramenta foi validada estaticamente neste pacote, mas a execução ponta a ponta
+precisa ser testada no Windows de destino. Se falhar, envie setup.log e
+relatorio.txt da execução.
+
+FINALIZAÇÃO (v1.0.0)
+A janela de configuração abre após uma execução bem-sucedida do Worker, ou pelo botão “Instruções de configuração”. A limpeza não é automática e não executa Worker.ps1. Após terminar o cadastro no navegador, marque a confirmação e clique em “Excluir pasta install”. A exclusão usa exclusivamente C:\xampp\htdocs\mapos\install. Se o arquivo de configuração application\.env ainda não existir, a limpeza ficará pendente sem interromper a aplicação. O conteúdo do .env nunca é lido. A ausência prévia da pasta install não é erro. O finalizador recusa links/junctions e não testa autenticação, migrações ou login HTTP. Registro: %LOCALAPPDATA%\MaposSetup\finalizacao.log.
+Em uma instalação já concluída, abra apenas as instruções: NÃO clique em Iniciar instalação, pois esse botão recria o banco e substitui arquivos.
+Instruções adaptadas do instalador oficial, de Bruno Barreto e Leonardo Bernardi (MAPOS, Copyright 2024 Ramon Silva).
+Fonte das instruções: https://github.com/RamonSilva20/mapos/blob/master/install.bat (etapa8). URL sem :80 na porta padrao, adaptada à porta registrada pelo Worker.
+Motor Worker.ps1 da base 0.7.14 preservado; somente dois textos de identificação da versão foram atualizados.
