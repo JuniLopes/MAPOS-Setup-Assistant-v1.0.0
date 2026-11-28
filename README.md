@@ -27,7 +27,7 @@ Windows 10/11 x64, Windows PowerShell 5.1, acesso à internet, espaço livre e a
 ## Como utilizar
 
 1. Baixe o ZIP da release e extraia **todos** os arquivos para uma pasta local.
-2. Abra `Executar.cmd`, autorize o UAC e leia o aviso de instalação limpa.
+2. Abra `Instalador MapOS.cmd`, autorize o UAC e leia o aviso de instalação limpa.
 3. Marque a confirmação e clique em **Continuar**. Na tela principal, selecione **Iniciar instalação**.
 4. Acompanhe o progresso e, se houver falha, consulte o log e o relatório.
 5. Após a preparação, use a janela **Configuração final** e clique em **Abrir MAPOS**.
