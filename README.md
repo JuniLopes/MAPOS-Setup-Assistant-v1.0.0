@@ -73,7 +73,7 @@ A base 0.7.14 foi aprovada em teste pelo desenvolvedor. A versão 1.0.0 consolid
 
 ## Projeto original e créditos
 
-Este é um assistente **independente e não oficial**. O MAPOS é desenvolvido e mantido pelo [projeto original MAPOS](https://github.com/RamonSilva20/mapos). Consulte suas [releases oficiais](https://github.com/RamonSilva20/mapos/releases) e [instruções de instalação](https://github.com/RamonSilva20/mapos/blob/master/install.bat). Atualizações do MAPOS devem seguir as instruções do projeto original, não deste assistente. MAPOS, XAMPP, PHP, Composer e demais componentes não são redistribuídos neste pacote; são obtidos separadamente e mantêm suas próprias licenças.
+Este é um assistente **independente e não oficial**. O MAPOS é desenvolvido e mantido pelo [projeto original MAPOS](https://github.com/RamonSilva20/mapos). Consulte suas [releases oficiais](https://github.com/RamonSilva20/mapos/releases) e [instruções de instalação](https://github.com/RamonSilva20/mapos/blob/master/). Atualizações do MAPOS devem seguir as instruções do projeto original, não deste assistente. MAPOS, XAMPP, PHP, Composer e demais componentes não são redistribuídos neste pacote; são obtidos separadamente e mantêm suas próprias licenças.
 
 ## Contribuições e licença
 
